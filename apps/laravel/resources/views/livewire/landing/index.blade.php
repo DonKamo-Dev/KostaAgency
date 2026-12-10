@@ -789,10 +789,13 @@
                             </div>
                             <div class="relative aspect-[16/9.5] overflow-hidden bg-zinc-950">
                                 <img
-                                    src="{{ asset('img/hero/classy-cartagena.png') }}"
+                                    src="{{ asset('img/hero/classy-cartagena-640.webp') }}"
+                                    srcset="{{ asset('img/hero/classy-cartagena-640.webp') }} 640w, {{ asset('img/hero/classy-cartagena-1280.webp') }} 1280w"
+                                    sizes="(max-width: 540px) 90vw, 493px"
                                     alt="Classy Cartagena Luxury Tourism & Booking"
                                     class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                                     loading="eager"
+                                    fetchpriority="high"
                                     decoding="async"
                                 >
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none"></div>
@@ -929,7 +932,7 @@
                 <article class="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 bg-white/[0.02] backdrop-blur-md transition-all duration-500 hover:border-white/25 hover:-translate-y-1.5 hover:shadow-2xl flex flex-col h-full" data-reveal="up" data-reveal-delay="100">
                     <div class="relative aspect-[16/10] overflow-hidden bg-zinc-950">
                         <img
-                            src="{{ asset('img/hero/classy-cartagena.png') }}"
+                            src="{{ asset('img/hero/classy-cartagena-640.webp') }}"
                             alt="Classy Cartagena Luxury Tourism"
                             class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
@@ -1394,7 +1397,7 @@
         <div aria-hidden="true" class="hidden xl:block absolute left-8 top-1/2 -translate-y-1/2 w-60 z-10 pointer-events-none">
             <div class="overlaid-float-card animate-float-slow" style="--float-rot: -4deg; transform: rotate(-4deg);">
                 <div class="relative aspect-[16/10] overflow-hidden">
-                    <img src="{{ asset('img/hero/classy-cartagena.png') }}" alt="" class="w-full h-full object-cover" loading="lazy">
+                    <img src="{{ asset('img/hero/classy-cartagena-640.webp') }}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
                         <span class="text-[11px] font-bold text-white">Classy Cartagena</span>

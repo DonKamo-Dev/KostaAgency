@@ -10,10 +10,9 @@ final class PublicCaseStudies
     /** @return Collection<int, CaseStudy> */
     public function active(?int $limit = null): Collection
     {
-        CaseStudySource::ensureSchema();
-
         $query = CaseStudy::query()
             ->forDisplay()
+            ->with(['client:id,name', 'linkedCaseStudy:id,titulo'])
             ->where('activo', true)
             ->orderBy('orden')
             ->orderBy('created_at', 'desc');
@@ -28,8 +27,6 @@ final class PublicCaseStudies
     /** @return Collection<int, CaseStudy> */
     public function activeWeb(?int $limit = null): Collection
     {
-        CaseStudySource::ensureSchema();
-
         $query = CaseStudy::query()
             ->forDisplay()
             ->where('activo', true)
@@ -50,8 +47,6 @@ final class PublicCaseStudies
     /** @return Collection<int, CaseStudy> */
     public function activeFilms(?int $limit = null): Collection
     {
-        CaseStudySource::ensureSchema();
-
         $query = CaseStudy::query()
             ->forDisplay()
             ->where('activo', true)

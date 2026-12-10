@@ -5,7 +5,6 @@ namespace App\Livewire\CaseStudies;
 use App\Models\CaseStudy;
 use App\Models\Client;
 use App\Support\CaseStudyImage;
-use App\Support\CaseStudySource;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -129,8 +128,6 @@ class Form extends Component
 
     public function mount(?CaseStudy $caseStudy = null): void
     {
-        CaseStudySource::ensureSchema();
-
         if ($caseStudy && $caseStudy->exists) {
             $this->editingId = $caseStudy->id;
             $this->titulo = $caseStudy->titulo;
@@ -168,8 +165,6 @@ class Form extends Component
 
     public function save(): void
     {
-        CaseStudySource::ensureSchema();
-
         $this->titulo = trim($this->titulo);
         $this->categoria = $this->categoria === 'social' ? 'films' : ($this->categoria ?: 'web');
         $this->client_id = filled($this->client_id) ? (int) $this->client_id : null;

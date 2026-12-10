@@ -3,12 +3,10 @@
 namespace App\Models;
 
 use App\Support\CaseStudyImage;
-use App\Support\CaseStudySource;
 use App\Support\CaseStudyVideo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class CaseStudy extends Model
@@ -109,41 +107,13 @@ class CaseStudy extends Model
 
     public function scopeForDisplay(Builder $query): Builder
     {
-        CaseStudySource::ensureSchema();
-
-        $columns = [
+        return $query->select([
             'id', 'titulo', 'descripcion', 'url_demo', 'categoria',
+            'source_type', 'client_id', 'linked_case_study_id',
+            'video_url', 'video_orientation', 'video_duration',
             'metrica_valor', 'metrica_label', 'tags', 'gradient_inicio',
-            'gradient_fin', 'imagen', 'activo', 'orden',
+            'gradient_fin', 'imagen', 'activo', 'proyecto_usa', 'orden',
             'created_at', 'updated_at', 'deleted_at',
-        ];
-
-        try {
-            if (Schema::hasColumn('case_studies', 'source_type')) {
-                $columns[] = 'source_type';
-            }
-            if (Schema::hasColumn('case_studies', 'client_id')) {
-                $columns[] = 'client_id';
-            }
-            if (Schema::hasColumn('case_studies', 'linked_case_study_id')) {
-                $columns[] = 'linked_case_study_id';
-            }
-            if (Schema::hasColumn('case_studies', 'video_url')) {
-                $columns[] = 'video_url';
-            }
-            if (Schema::hasColumn('case_studies', 'video_orientation')) {
-                $columns[] = 'video_orientation';
-            }
-            if (Schema::hasColumn('case_studies', 'video_duration')) {
-                $columns[] = 'video_duration';
-            }
-            if (Schema::hasColumn('case_studies', 'proyecto_usa')) {
-                $columns[] = 'proyecto_usa';
-            }
-        } catch (\Throwable) {
-            // Graceful fallback
-        }
-
-        return $query->select($columns);
+        ]);
     }
 }

@@ -547,18 +547,19 @@
                         <div class="project-card reel-card {{ $estudio->is_reel ? 'is-reel' : 'is-film-16-9' }}"
                              data-category="{{ in_array($estudio->categoria, ['films', 'social'], true) ? 'films social' : $estudio->categoria }}">
 
-                            <!-- Background Video: Optimized with preload metadata and smart viewport playback -->
+                            <!-- Background video loads when the card is reached -->
                             @if($estudio->video_stream_url)
                                 @if($estudio->is_direct_video)
                                     <video src="{{ $estudio->video_stream_url }}"
                                            muted
                                            loop
                                            playsinline
-                                           preload="metadata"
+                                           preload="none"
                                            class="reel-bg-video">
                                     </video>
                                 @else
                                     <iframe src="{{ $estudio->video_stream_url }}?autoplay=1&mute=1&loop=1&controls=0"
+                                            loading="lazy"
                                             class="reel-bg-video"
                                             style="border:none;pointer-events:none;">
                                     </iframe>
@@ -690,7 +691,7 @@
                             <div class="browser-screen" style="background: linear-gradient(135deg, {{ $estudio->gradient_inicio }}, {{ $estudio->gradient_fin }});">
                                 @if($estudio->image_url)
                                     <button type="button" class="case-preview-trigger" data-case-preview data-image="{{ $estudio->image_url }}" data-title="{{ $estudio->titulo }}" data-url="{{ $estudio->public_url ?? '' }}" aria-label="Ver imagen ampliada de {{ $estudio->titulo }}">
-                                        <img src="{{ $estudio->image_url }}" alt="{{ $estudio->titulo }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                                        <img src="{{ $estudio->image_url }}" alt="{{ $estudio->titulo }}" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                                         <span class="case-preview-hint">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                                             Ampliar
@@ -861,7 +862,7 @@
             videoObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     const card = entry.target;
-                    const video = card.querySelector('.reel-bg-video');
+                    const video = card.querySelector('video.reel-bg-video');
                     if (!video) return;
 
                     // Si la tarjeta está oculta por el filtro, mantener siempre pausada
@@ -886,7 +887,7 @@
                 // Hover para reproducción instantánea en escritorio
                 card.addEventListener('mouseenter', () => {
                     if (!card.classList.contains('hidden-card')) {
-                        const video = card.querySelector('.reel-bg-video');
+                        const video = card.querySelector('video.reel-bg-video');
                         playVideo(video);
                     }
                 });
@@ -934,7 +935,7 @@
                     visible++;
                 } else if (isReel) {
                     // Si el reel se oculta, pausar el video inmediatamente para liberar 100% CPU/GPU
-                    const video = card.querySelector('.reel-bg-video');
+                    const video = card.querySelector('video.reel-bg-video');
                     pauseVideo(video);
                 }
             });
@@ -957,7 +958,7 @@
 
         // Pausar todos los videos de fondo cuando se abre el modal con sonido
         window.addEventListener('film-viewer-opened', () => {
-            document.querySelectorAll('.reel-bg-video').forEach(pauseVideo);
+            document.querySelectorAll('video.reel-bg-video').forEach(pauseVideo);
         });
 
         // Reanudar observador cuando se cierra el modal

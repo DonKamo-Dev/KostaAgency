@@ -4,7 +4,6 @@ namespace App\Livewire\CaseStudies;
 
 use App\Models\CaseStudy;
 use App\Support\CaseStudyImage;
-use App\Support\CaseStudySource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -101,8 +100,6 @@ class Index extends Component
 
     public function render()
     {
-        CaseStudySource::ensureSchema();
-
         $studies = $this->filteredStudiesQuery()
             ->orderBy('orden')
             ->orderBy('created_at', 'desc')
@@ -185,7 +182,7 @@ class Index extends Component
             'titulo' => trim($this->titulo),
             'descripcion' => trim($this->descripcion) ?: null,
             'url_demo' => trim($this->url_demo) ?: null,
-            'categoria' => $this->categoria,
+            'categoria' => $this->categoria === 'social' ? 'films' : $this->categoria,
             'metrica_valor' => trim($this->metrica_valor) ?: null,
             'metrica_label' => trim($this->metrica_label) ?: null,
             'tags' => $tags ?: null,

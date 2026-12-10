@@ -8,8 +8,10 @@ use App\Models\CaseStudy;
 use App\Models\Client;
 use App\Models\User;
 use App\Support\CaseStudyVideo;
+use App\Support\PublicCaseStudies;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -416,6 +418,38 @@ class CaseStudyTest extends TestCase
 
         $this->assertNull($study->fresh()->imagen);
         $this->assertNull($study->fresh()->image_url);
+    }
+
+    public function test_public_catalog_reads_projects_and_their_sources_in_three_queries(): void
+    {
+        $client = Client::factory()->create(['name' => 'Studio client']);
+        $website = CaseStudy::create(['titulo' => 'Compulago', 'orden' => 12]);
+        CaseStudy::create([
+            'titulo' => 'Client film',
+            'categoria' => 'films',
+            'source_type' => 'client',
+            'client_id' => $client->id,
+        ]);
+        CaseStudy::create([
+            'titulo' => 'Website film',
+            'categoria' => 'films',
+            'source_type' => 'website',
+            'linked_case_study_id' => $website->id,
+        ]);
+
+        DB::enableQueryLog();
+
+        try {
+            $projects = app(PublicCaseStudies::class)->active()->keyBy('titulo');
+
+            $this->assertEquals($client->name, $projects['Client film']->client->name);
+            $this->assertEquals($website->titulo, $projects['Website film']->linkedCaseStudy->titulo);
+            $this->assertSame(12, $projects['Compulago']->orden);
+            $this->assertCount(3, DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     }
 
     public function test_portfolio_renders_clickable_title_and_viewer_actions(): void
