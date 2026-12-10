@@ -200,9 +200,9 @@ return [
             'brand' => 'Brand',
             'estrategia' => 'Estrategia',
             // Legacy fallbacks kept for safety
-            'web' => 'Digital',
-            'ecommerce' => 'Digital',
-            'sistema' => 'Digital',
+            'web' => 'Digital | Web',
+            'ecommerce' => 'Digital | Ecommerce',
+            'sistema' => 'Digital | Sistemas',
             'social' => 'Films',
             'branding' => 'Brand',
         ],
