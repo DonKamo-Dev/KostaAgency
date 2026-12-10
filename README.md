@@ -1,85 +1,20 @@
-# Kamo Platform
+# Kosta Studio
 
-Plataforma SaaS de gestión para agencias digitales: clientes, servicios, cotizaciones, facturación y gastos.
+Somos una agencia creativa y digital en Cartagena, Colombia. Diseñamos sitios web, producimos contenido audiovisual y desarrollamos estrategias para marcas que quieren crecer.
 
-**Stack:** Laravel 13 · Livewire 3 · Tailwind CSS · MySQL 8 · Docker
+## Qué hacemos
 
-## 🚀 Despliegue
+- **Desarrollo web y e-commerce.** Creamos sitios corporativos, tiendas en línea y plataformas digitales.
+- **Producción audiovisual.** Producimos comerciales, fotografía y contenido para redes sociales.
+- **Estrategia y marketing digital.** Planificamos campañas, gestionamos pauta y medimos su desempeño.
+- **Diseño y branding.** Desarrollamos identidades visuales, sistemas de marca y dirección creativa.
 
-```bash
-docker compose up -d
-```
+## Portafolio
 
-Levanta `app` (PHP-FPM), `db` (MySQL 8) y `nginx` (host:8000). La primera vez
-tardará unos minutos en instalar dependencias.
+Conoce nuestro trabajo para marcas como Classy Cartagena, Compulago y Lux by LS Interiors. [Ver portafolio](https://kostastudio.com/portafolio)
 
-## 🌐 Acceso
+## Contacto
 
-- **App:** http://localhost:8000
-- **DB:** localhost:3306 (user: `user` / password: `user_password`)
+Cuéntanos qué quieres crear. [Hablemos de tu proyecto](https://kostastudio.com/contacto)
 
-## 📦 Comandos útiles
-
-```bash
-# Migraciones
-docker compose exec app php artisan migrate
-
-# Seed DB
-docker compose exec app php artisan db:seed
-
-# Limpiar cachés
-docker compose exec app php artisan optimize:clear
-
-# Acceder al contenedor
-docker compose exec app bash
-
-```
-
-## ✅ Verificación
-
-```bash
-# Tests PHP (host, SQLite en memoria)
-php artisan test
-
-# Tests JS y build
-npm run test:js && npm run build
-
-# Estado de contenedores y extensión intl
-docker compose ps
-docker exec kamo_app php -m | grep intl
-```
-
-> Los tests deben ejecutarse en el host (o forzando el entorno dentro del contenedor):
-> `docker compose exec app php artisan test` sin overrides falla por `419`/CSRF al
-> heredar `APP_ENV=local` y `DB_CONNECTION=mysql` del compose.
-
-## 📂 Estructura
-
-```
-apps/laravel/          → Aplicación Laravel
-  app/Livewire/        → Componentes Livewire (CRUD)
-  resources/views/     → Vistas Blade
-  database/migrations/ → Migraciones DB
-docker-compose.yml     → Orquestación Docker (app, db, nginx)
-```
-
-## ✨ Módulos
-
-- **Dashboard** – KPIs financieros y actividad reciente
-- **Clientes** – CRUD de clientes
-- **Servicios** – Catálogo de servicios y precios
-- **Cotizaciones** – Crear, editar, convertir a factura
-- **Facturas** – Pagos, anulaciones, balance
-- **Gastos** – Registro mensual con categorías
-- **Casos de estudio** – Administración del portafolio público
-
-## 🔖 Control de versiones
-
-Repositorio Git en la raíz, rama `main`. No se versionan `.env`, `.env.testing`,
-`.env.docker`, dumps SQL ni `backups/`. Estado verificado en la
-[auditoría de remediación](docs/audits/2026-08-23-platform-remediation.md) y en
-[BITACORA.md](BITACORA.md).
-
-## 🎨 Diseño
-
-Tema oscuro premium con paleta monocromática en blanco y negro. Glassmorphism sutil, tipografía Space Grotesk + Inter. Sidebar a la izquierda en desktop, bottom navigation en móvil.
+[**kostastudio.com**](https://kostastudio.com)
