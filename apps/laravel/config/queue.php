@@ -46,7 +46,7 @@ return [
 
         // Use the application database so the prospect and its job commit together.
         'lead-notifications' => [
-            'driver' => 'database',
+            'driver' => 'lead-notifications-database',
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => 'lead-notifications',
             'retry_after' => 90,
