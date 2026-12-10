@@ -38,7 +38,7 @@ services:
         php artisan optimize:clear &&
         php artisan migrate --force &&
         php artisan db:seed --force &&
-        php-fpm
+        { su -s /bin/sh www-data -c 'php artisan queue:work lead-notifications --sleep=3 --timeout=75' & exec php-fpm; }
       "
 
   # ── Nginx ────────────────────────────────────────────────────────────────────

@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Landing;
 
+use App\Jobs\SendLeadNotifications;
 use App\Models\Lead;
-use App\Services\LeadNotificationService;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -79,19 +81,21 @@ class Contact extends Component
 
         RateLimiter::hit($rateLimitKey, 300);
 
-        $lead = Lead::create([
-            'nombre' => $this->nombre,
-            'email' => $this->email,
-            'telefono' => $this->telefono ?: null,
-            'tipo_cliente' => $this->tipo_cliente ?: null,
-            'servicio' => $this->servicio,
-            'presupuesto' => $this->presupuesto ?: null,
-            'como_nos_conocio' => $this->como_nos_conocio ?: null,
-            'mensaje' => $this->mensaje ?: null,
-            'estado' => 'nuevo',
-        ]);
+        DB::transaction(function () {
+            $lead = Lead::create([
+                'nombre' => $this->nombre,
+                'email' => $this->email,
+                'telefono' => $this->telefono ?: null,
+                'tipo_cliente' => $this->tipo_cliente ?: null,
+                'servicio' => $this->servicio,
+                'presupuesto' => $this->presupuesto ?: null,
+                'como_nos_conocio' => $this->como_nos_conocio ?: null,
+                'mensaje' => $this->mensaje ?: null,
+                'estado' => 'nuevo',
+            ]);
 
-        LeadNotificationService::notify($lead);
+            Bus::dispatch(new SendLeadNotifications($lead->id));
+        });
 
         $this->enviado = true;
         $this->reset(['nombre', 'email', 'telefono', 'tipo_cliente', 'servicio', 'presupuesto', 'como_nos_conocio', 'mensaje', 'website']);

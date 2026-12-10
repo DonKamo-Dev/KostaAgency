@@ -32,6 +32,7 @@ class ContactFormSecurityTest extends TestCase
             ->assertSet('enviado', true);
 
         $this->assertDatabaseCount(Lead::class, 0);
+        $this->assertDatabaseCount('jobs', 0);
     }
 
     public function test_contact_form_limits_repeated_valid_submissions(): void
@@ -45,6 +46,7 @@ class ContactFormSecurityTest extends TestCase
             ->assertHasErrors('form');
 
         $this->assertDatabaseCount(Lead::class, 3);
+        $this->assertDatabaseCount('jobs', 3);
     }
 
     public function test_contact_form_saves_full_lead_details_and_dispatches_notification(): void
@@ -76,6 +78,13 @@ class ContactFormSecurityTest extends TestCase
             'estado' => 'nuevo',
         ]);
 
+        Mail::assertNothingSent();
+        $this->assertDatabaseHas('jobs', ['queue' => 'lead-notifications']);
+
+        $this->artisan('queue:work', ['connection' => 'lead-notifications', '--once' => true])
+            ->assertExitCode(0);
+
+        $this->assertDatabaseCount('jobs', 0);
         Mail::assertSent(NewLeadReceivedMail::class, function ($mail) {
             return $mail->hasTo('hola@kostastudio.com') && $mail->lead->nombre === 'Carlos Rodriguez';
         });

@@ -44,6 +44,15 @@ return [
             'after_commit' => false,
         ],
 
+        // Use the application database so the prospect and its job commit together.
+        'lead-notifications' => [
+            'driver' => 'database',
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'lead-notifications',
+            'retry_after' => 90,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

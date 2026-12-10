@@ -45,29 +45,30 @@ class DashboardController extends Controller
                 $visitsQuery->where('created_at', '>=', $now->copy()->subDays(30));
             }
 
-            $totalPageviews = (clone $visitsQuery)->count();
-            $uniqueVisitors = (clone $visitsQuery)->distinct('visitor_hash')->count('visitor_hash');
+            $trafficTotals = (clone $visitsQuery)
+                ->selectRaw('COUNT(*) AS pageviews, COUNT(DISTINCT visitor_hash) AS visitors')
+                ->selectRaw('COUNT(CASE WHEN source_channel IN (?, ?, ?, ?, ?, ?, ?) THEN 1 END) AS social_visits', [
+                    'instagram', 'tiktok', 'facebook', 'whatsapp', 'linkedin', 'youtube', 'x',
+                ])
+                ->selectRaw('COUNT(CASE WHEN device_type IN (?, ?) THEN 1 END) AS mobile_visits', ['mobile', 'tablet'])
+                ->toBase()->first();
+
+            $totalPageviews = (int) $trafficTotals->pageviews;
+            $uniqueVisitors = (int) $trafficTotals->visitors;
 
             $todayVisitors = SiteVisit::query()
                 ->whereDate('created_at', $now->toDateString())
                 ->distinct('visitor_hash')
                 ->count('visitor_hash');
 
-            $socialChannels = ['instagram', 'tiktok', 'facebook', 'whatsapp', 'linkedin', 'youtube', 'x'];
-            $socialVisits = (clone $visitsQuery)
-                ->whereIn('source_channel', $socialChannels)
-                ->count();
+            $socialVisits = (int) $trafficTotals->social_visits;
 
             $socialSharePct = $totalPageviews > 0
                 ? round(($socialVisits / $totalPageviews) * 100, 1)
                 : 0;
 
-            $mobileCount = (clone $visitsQuery)
-                ->whereIn('device_type', ['mobile', 'tablet'])
-                ->count();
-
             $mobileSharePct = $totalPageviews > 0
-                ? round(($mobileCount / $totalPageviews) * 100, 1)
+                ? round(($trafficTotals->mobile_visits / $totalPageviews) * 100, 1)
                 : 0;
 
             // Top Locations (Country + City)
@@ -145,87 +146,68 @@ class DashboardController extends Controller
                 });
         }
 
-        // ── 2. Core Financial KPIs ─────────────────────────────────
-        $totalInvoiced = Document::query()
-            ->where('type', 'invoice')->where('status', '!=', 'cancelled')
-            ->sum('total') ?? 0;
+        // Aggregate document and expense metrics in one query per table.
+        $monthStart = $now->copy()->startOfMonth()->toDateString();
+        $previousMonthStart = $now->copy()->startOfMonth()->subMonth()->toDateString();
+        $nextMonthStart = $now->copy()->startOfMonth()->addMonth()->toDateString();
 
-        $totalCollected = Document::query()
-            ->where('type', 'invoice')
-            ->where('status', '!=', 'cancelled')
-            ->sum('paid') ?? 0;
+        $documentTotals = Document::query()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN type = 'invoice' AND status != 'cancelled' THEN total END), 0) AS invoiced,
+                COALESCE(SUM(CASE WHEN type = 'invoice' AND status != 'cancelled' THEN paid END), 0) AS collected,
+                COUNT(CASE WHEN type = 'quote' AND status != 'cancelled' THEN 1 END) AS quotes,
+                COUNT(CASE WHEN type = 'quote' AND status = 'pending' THEN 1 END) AS pending_quotes,
+                COALESCE(SUM(CASE WHEN type = 'quote' AND status = 'pending' THEN total END), 0) AS pending_quote_value,
+                COUNT(CASE WHEN type = 'quote' AND status = 'converted' THEN 1 END) AS converted_quotes,
+                COUNT(CASE WHEN type = 'invoice' AND status != 'cancelled' THEN 1 END) AS invoices,
+                COUNT(CASE WHEN type = 'invoice' AND status = 'paid' THEN 1 END) AS paid_invoices,
+                COUNT(CASE WHEN type = 'invoice' AND status NOT IN ('paid', 'cancelled') AND due_date < ? THEN 1 END) AS overdue_count,
+                COALESCE(SUM(CASE WHEN type = 'invoice' AND status NOT IN ('paid', 'cancelled') AND due_date < ? THEN total - paid END), 0) AS overdue_amount,
+                COUNT(CASE WHEN type = 'bill' AND status != 'cancelled' THEN 1 END) AS bills,
+                COUNT(CASE WHEN type = 'bill' AND status NOT IN ('paid', 'cancelled') THEN 1 END) AS pending_bills,
+                COALESCE(SUM(CASE WHEN type = 'bill' AND status NOT IN ('paid', 'cancelled') THEN total - paid END), 0) AS pending_bill_amount,
+                COALESCE(SUM(CASE WHEN type = 'invoice' AND status != 'cancelled' AND date >= ? AND date < ? THEN total END), 0) AS this_month_income,
+                COALESCE(SUM(CASE WHEN type = 'invoice' AND status != 'cancelled' AND date >= ? AND date < ? THEN total END), 0) AS last_month_income
+            ", [
+                $now->toDateString(), $now->toDateString(),
+                $monthStart, $nextMonthStart, $previousMonthStart, $monthStart,
+            ])
+            ->toBase()->first();
 
-        $totalExpenses = Expense::sum('amount') ?? 0;
+        $expenseTotals = Expense::query()
+            ->selectRaw('COUNT(*) AS expenses, COALESCE(SUM(amount), 0) AS total')
+            ->selectRaw('COALESCE(SUM(CASE WHEN date >= ? AND date < ? THEN amount END), 0) AS this_month_total', [$monthStart, $nextMonthStart])
+            ->toBase()->first();
 
+        $totalInvoiced = $documentTotals->invoiced;
+        $totalCollected = $documentTotals->collected;
+        $totalExpenses = $expenseTotals->total;
         $netProfit = $totalCollected - $totalExpenses;
         $outstandingAmount = max(0, $totalInvoiced - $totalCollected);
 
-        // ── 3. Operational Counts (Quotes, Invoices, Bills, Expenses) ──
-        $quotesTotalCount = Document::query()
-            ->where('type', 'quote')->where('status', '!=', 'cancelled')->count();
+        $quotesTotalCount = $totalQuotes = (int) $documentTotals->quotes;
+        $pendingQuotes = (int) $documentTotals->pending_quotes;
+        $pendingQuotesValue = $documentTotals->pending_quote_value;
+        $invoicesTotalCount = (int) $documentTotals->invoices;
+        $paidInvoicesCount = (int) $documentTotals->paid_invoices;
+        $overdueCount = (int) $documentTotals->overdue_count;
+        $overdueAmount = $documentTotals->overdue_amount;
+        $billsTotalCount = (int) $documentTotals->bills;
+        $pendingBillsCount = (int) $documentTotals->pending_bills;
+        $pendingBillsAmount = $documentTotals->pending_bill_amount;
+        $expensesTotalCount = (int) $expenseTotals->expenses;
 
-        $pendingQuotes = Document::query()
-            ->where('type', 'quote')->where('status', 'pending')->count();
-
-        $pendingQuotesValue = Document::query()
-            ->where('type', 'quote')->where('status', 'pending')
-            ->sum('total') ?? 0;
-
-        $invoicesTotalCount = Document::query()
-            ->where('type', 'invoice')->where('status', '!=', 'cancelled')->count();
-
-        $paidInvoicesCount = Document::query()
-            ->where('type', 'invoice')->where('status', 'paid')->count();
-
-        $overdueQuery = Document::query()
-            ->where('type', 'invoice')
-            ->whereNotIn('status', ['paid', 'cancelled'])
-            ->whereNotNull('due_date')
-            ->where('due_date', '<', $now->toDateString());
-
-        $overdueCount = (clone $overdueQuery)->count();
-        $overdueAmount = (clone $overdueQuery)->selectRaw('SUM(total - paid) as amt')->value('amt') ?? 0;
-
-        $billsTotalCount = Document::query()
-            ->where('type', 'bill')->where('status', '!=', 'cancelled')->count();
-
-        $pendingBillsCount = Document::query()
-            ->where('type', 'bill')->whereNotIn('status', ['paid', 'cancelled'])->count();
-
-        $pendingBillsAmount = Document::query()
-            ->where('type', 'bill')->whereNotIn('status', ['paid', 'cancelled'])
-            ->selectRaw('SUM(total - paid) as amt')->value('amt') ?? 0;
-
-        $expensesTotalCount = Expense::count();
-
-        // ── 4. Conversion rate ─────────────────────────────────────
-        $totalQuotes = $quotesTotalCount;
-        $convertedQuotes = Document::query()
-            ->where('type', 'quote')->where('status', 'converted')->count();
+        $convertedQuotes = (int) $documentTotals->converted_quotes;
         $conversionRate = $totalQuotes > 0
             ? round(($convertedQuotes / $totalQuotes) * 100, 1)
             : 0;
 
-        // ── 5. Month-over-month income ─────────────────────────────
-        $thisMonthIncome = Document::query()
-            ->where('type', 'invoice')->where('status', '!=', 'cancelled')
-            ->whereYear('date', $now->year)->whereMonth('date', $now->month)
-            ->sum('total') ?? 0;
-
-        $lastMonth = $now->copy()->subMonthNoOverflow();
-        $lastMonthIncome = Document::query()
-            ->where('type', 'invoice')->where('status', '!=', 'cancelled')
-            ->whereYear('date', $lastMonth->year)
-            ->whereMonth('date', $lastMonth->month)
-            ->sum('total') ?? 0;
-
+        $thisMonthIncome = $documentTotals->this_month_income;
+        $lastMonthIncome = $documentTotals->last_month_income;
         $incomeGrowthPct = $lastMonthIncome > 0
             ? round((($thisMonthIncome - $lastMonthIncome) / $lastMonthIncome) * 100, 1)
             : null;
-
-        $thisMonthExpenses = Expense::query()
-            ->whereYear('date', $now->year)->whereMonth('date', $now->month)
-            ->sum('amount') ?? 0;
+        $thisMonthExpenses = $expenseTotals->this_month_total;
 
         // ── 6. Top clients ─────────────────────────────────────────
         $topClients = Document::query()

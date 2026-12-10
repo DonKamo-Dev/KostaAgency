@@ -8,7 +8,7 @@ RUN apk add --no-cache \
         libjpeg-turbo-dev \
         freetype-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) pdo_mysql zip gd intl opcache
+    && docker-php-ext-install -j$(nproc) pdo_mysql zip gd intl opcache pcntl
 
 # OPcache optimizado para producción/desarrollo
 COPY docker/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
