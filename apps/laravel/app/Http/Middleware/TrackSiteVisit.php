@@ -28,13 +28,28 @@ class TrackSiteVisit
 
         try {
             if ($this->shouldTrack($request, $response)) {
-                $this->recordVisit($request);
+                $request->attributes->set(self::class, $this->prepareVisit($request));
             }
         } catch (\Throwable $e) {
             // Never interrupt user experience if analytics logging fails
         }
 
         return $response;
+    }
+
+    public function terminate(Request $request, Response $response): void
+    {
+        $visit = $request->attributes->get(self::class);
+
+        if ($visit === null) {
+            return;
+        }
+
+        try {
+            SiteVisit::create($visit + $this->resolveGeo($request, $visit['ip_address']));
+        } catch (\Throwable $e) {
+            // Analytics failures must not affect public navigation.
+        }
     }
 
     private function shouldTrack(Request $request, Response $response): bool
@@ -77,12 +92,8 @@ class TrackSiteVisit
         return true;
     }
 
-    private function recordVisit(Request $request): void
+    private function prepareVisit(Request $request): ?array
     {
-        if (! SiteVisit::ensureTableExists()) {
-            return;
-        }
-
         $ip = $this->resolveClientIp($request);
         $ua = (string) $request->userAgent();
         $today = now()->toDateString();
@@ -96,14 +107,12 @@ class TrackSiteVisit
         // Prevent duplicate spam on rapid refresh of the exact same page within 5 minutes
         $dedupKey = 'visit_dedup:'.md5($visitorHash.'|'.$path);
         if (! Cache::add($dedupKey, 1, now()->addMinutes(5))) {
-            return;
+            return null;
         }
 
         [$channel, $sourceLabel] = $this->detectSource($request);
-        $geo = $this->resolveGeo($request, $ip);
-        $device = $this->detectDevice($ua);
 
-        SiteVisit::create([
+        return [
             'visitor_hash'   => $visitorHash,
             'session_id'     => $request->hasSession() ? substr((string) $request->session()->getId(), 0, 100) : null,
             'path'           => substr($path, 0, 255),
@@ -113,13 +122,9 @@ class TrackSiteVisit
             'utm_source'     => $request->query('utm_source') ? substr((string) $request->query('utm_source'), 0, 100) : null,
             'utm_medium'     => $request->query('utm_medium') ? substr((string) $request->query('utm_medium'), 0, 100) : null,
             'utm_campaign'   => $request->query('utm_campaign') ? substr((string) $request->query('utm_campaign'), 0, 100) : null,
-            'country_code'   => $geo['country_code'],
-            'country_name'   => $geo['country_name'],
-            'region_name'    => $geo['region_name'],
-            'city_name'      => $geo['city_name'],
-            'device_type'    => $device,
+            'device_type'    => $this->detectDevice($ua),
             'ip_address'     => substr($ip, 0, 45),
-        ]);
+        ];
     }
 
     private function resolveClientIp(Request $request): string

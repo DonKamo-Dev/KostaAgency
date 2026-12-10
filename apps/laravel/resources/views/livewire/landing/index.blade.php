@@ -1,7 +1,5 @@
 <div class="bg-dark-gradient min-h-screen relative">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap');
-
         *, *::before, *::after {
             font-family: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
@@ -754,7 +752,7 @@
                             </div>
                             <div class="relative aspect-[16/9] overflow-hidden bg-zinc-950">
                                 <img
-                                    src="{{ asset('img/hero/compulago-ecommerce.jpg') }}"
+                                    src="{{ asset('img/hero/compulago-ecommerce-800.webp') }}"
                                     alt="Compulago E-commerce"
                                     class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                                     loading="eager"
@@ -813,7 +811,7 @@
                         <a href="{{ route('portfolio') }}" class="hero-showcase__card hero-showcase__card--film group" aria-label="KOSTA FILMS - {{ __('landing.hero.card_film_tag') }}">
                             <div class="relative aspect-video overflow-hidden bg-black">
                                 <img
-                                    src="{{ asset('img/hero/kosta-film-still.jpg') }}"
+                                    src="{{ asset('img/hero/kosta-film-still-1024.webp') }}"
                                     alt="KOSTA Audiovisual Production Still"
                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     loading="eager"
@@ -1006,7 +1004,7 @@
                 <article class="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 bg-white/[0.02] backdrop-blur-md transition-all duration-500 hover:border-white/25 hover:-translate-y-1.5 hover:shadow-2xl flex flex-col h-full" data-reveal="up" data-reveal-delay="300">
                     <div class="relative aspect-[16/10] overflow-hidden bg-zinc-950">
                         <img
-                            src="{{ asset('img/hero/compulago-ecommerce.jpg') }}"
+                            src="{{ asset('img/hero/compulago-ecommerce-800.webp') }}"
                             alt="Compulago E-commerce"
                             class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
@@ -1389,7 +1387,7 @@
     <!-- 09: CTA FINAL -->
     <section id="contacto" class="relative section-spacing overflow-hidden border-t border-white/5">
         <div class="section-bg-media" aria-hidden="true">
-            <img src="{{ asset('img/hero/kosta-film-still.jpg') }}" alt="" loading="lazy" decoding="async" style="opacity: 0.12;">
+            <img src="{{ asset('img/hero/kosta-film-still-1024.webp') }}" alt="" loading="lazy" decoding="async" style="opacity: 0.12;">
         </div>
         <div aria-hidden="true" class="absolute inset-0" style="background: radial-gradient(ellipse at center, rgba(230, 57, 70, 0.14) 0%, transparent 65%);"></div>
 
@@ -1411,7 +1409,7 @@
         <div aria-hidden="true" class="hidden xl:block absolute right-8 top-1/2 -translate-y-1/2 w-60 z-10 pointer-events-none">
             <div class="overlaid-float-card animate-float-reverse" style="--float-rot: 4deg; transform: rotate(4deg);">
                 <div class="relative aspect-[16/10] overflow-hidden">
-                    <img src="{{ asset('img/hero/compulago-ecommerce.jpg') }}" alt="" class="w-full h-full object-cover" loading="lazy">
+                    <img src="{{ asset('img/hero/compulago-ecommerce-800.webp') }}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
                         <span class="text-[11px] font-bold text-white">Compulago Store</span>

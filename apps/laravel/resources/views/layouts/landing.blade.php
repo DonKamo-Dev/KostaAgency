@@ -109,8 +109,6 @@
 
         html { scroll-padding-top: 104px; }
 
-        @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap');
-
         *, *::before, *::after {
             box-sizing: border-box;
             font-family: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
