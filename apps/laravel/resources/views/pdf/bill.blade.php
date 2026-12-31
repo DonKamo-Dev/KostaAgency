@@ -104,12 +104,12 @@
             color: #52525b;
         }
         .concepto-title {
-            font-size: 9.5px;
+            font-size: 12px;
             font-weight: 700;
-            color: #6b7280;
+            color: #27272a;
             text-transform: uppercase;
-            letter-spacing: 0.12em;
-            margin: 0 0 10px 0;
+            letter-spacing: 0.08em;
+            margin: 0 0 11px 0;
         }
         .table-shell {
             overflow: hidden;
@@ -201,7 +201,7 @@
         <tr>
             <td style="width: 50%; vertical-align: middle;">
                 @if(file_exists(public_path('img/WEB-Kosta-Black.svg')))
-                    <img src="data:image/svg+xml;base64,{{ base64_encode(file_get_contents(public_path('img/WEB-Kosta-Black.svg'))) }}" style="height:32px; width:auto;" alt="Kosta">
+                    <img src="data:image/svg+xml;base64,{{ base64_encode(file_get_contents(public_path('img/WEB-Kosta-Black.svg'))) }}" style="height:40px; width:auto;" alt="Kosta">
                 @else
                     <div style="font-size:18px;font-weight:700;color:#111317;letter-spacing:-0.02em;line-height:1;">KOSTA</div>
                     <div style="font-size:8px;color:#71717a;text-transform:uppercase;letter-spacing:0.18em;font-weight:600;">Studio Films</div>
@@ -241,7 +241,7 @@
     <div class="center-block payee-block">
         <div class="debe-a-banner">DEBE A:</div>
         <div class="payee-name">Yohan Camilo Blanco Rojas</div>
-        <div class="payee-meta">Cédula de ciudadanía: 1002196396</div>
+        <div class="payee-meta">CC: 1002196396</div>
     </div>
 
     {{-- Suma adeudada --}}

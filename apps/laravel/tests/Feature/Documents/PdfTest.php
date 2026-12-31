@@ -153,7 +153,7 @@ class PdfTest extends TestCase
         $this->assertStringNotContainsString('contacto@koolimports.com', $html);
         $this->assertStringContainsString('DEBE A:', $html);
         $this->assertStringContainsString('Yohan Camilo Blanco Rojas', $html);
-        $this->assertStringContainsString('Cédula de ciudadanía: 1002196396', $html);
+        $this->assertStringContainsString('CC: 1002196396', $html);
         $this->assertStringContainsString('La suma de: $1.500.000 COP', $html);
         $this->assertStringContainsString('(Un millón quinientos mil pesos moneda corriente)', $html);
         $this->assertStringContainsString('alt="Firma Yohan Camilo Blanco Rojas"', $html);
