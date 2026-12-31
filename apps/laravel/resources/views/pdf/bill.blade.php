@@ -295,56 +295,69 @@
     </div>
 
     <div class="document-summary">
-        @if($document->notes)
-            @php
-                $bancolombiaLogo = file_exists(public_path('img/logos/bancolombia.svg'))
-                    ? 'data:image/svg+xml;base64,' . base64_encode(file_get_contents(public_path('img/logos/bancolombia.svg')))
-                    : null;
-                $nequiLogo = file_exists(public_path('img/logos/nequi.svg'))
-                    ? 'data:image/svg+xml;base64,' . base64_encode(file_get_contents(public_path('img/logos/nequi.svg')))
-                    : null;
-                $noteLines = preg_split('/\r\n|\r|\n/', trim($document->notes));
-            @endphp
-            <div style="width: 56%; margin-bottom: 24px; background: #fafafa; border: 1px solid #eceef0; border-left: 3px solid #E63946; padding: 11px 14px; border-radius: 0 8px 8px 0;">
-                <div style="font-weight: 700; color: #27272a; margin-bottom: 8px; text-transform: uppercase; font-size: 8.5px; letter-spacing: 0.08em; border-bottom: 1px solid #eceef0; padding-bottom: 5px;">Términos y Formas de Pago</div>
-                <div style="font-size: 10px; color: #52525b; line-height: 1.45;">
-                    @foreach($noteLines as $line)
-                        @php
-                            $trimmed = trim($line);
-                            $isBancolombia = stripos($trimmed, 'bancolombia') !== false;
-                            $isNequi = stripos($trimmed, 'nequi') !== false;
-                            preg_match('/[\d\-]{6,}/', $trimmed, $matches);
-                            $accountNumber = $matches[0] ?? null;
-                        @endphp
-                        @if($isBancolombia && $bancolombiaLogo)
-                            <table style="border-collapse: collapse; margin-top: 6px;">
-                                <tr>
-                                    <td style="vertical-align: middle; padding-right: 10px;">
-                                        <img src="{{ $bancolombiaLogo }}" style="height: 18px; width: auto;" alt="Bancolombia">
-                                    </td>
-                                    <td style="vertical-align: middle; font-size: 13.5px; font-weight: 700; color: #111317; letter-spacing: 0.02em;">
-                                        {{ $accountNumber ?? $trimmed }}
-                                    </td>
-                                </tr>
-                            </table>
-                        @elseif($isNequi && $nequiLogo)
-                            <table style="border-collapse: collapse; margin-top: 6px;">
-                                <tr>
-                                    <td style="vertical-align: middle; padding-right: 10px;">
-                                        <img src="{{ $nequiLogo }}" style="height: 17px; width: auto;" alt="Nequi">
-                                    </td>
-                                    <td style="vertical-align: middle; font-size: 13.5px; font-weight: 700; color: #111317; letter-spacing: 0.02em;">
-                                        {{ $accountNumber ?? $trimmed }}
-                                    </td>
-                                </tr>
-                            </table>
-                        @elseif($trimmed !== '')
-                            <div style="margin-bottom: 2px;">{{ $trimmed }}</div>
-                        @endif
-                    @endforeach
-                </div>
+        @php
+            $bancolombiaLogo = file_exists(public_path('img/logos/bancolombia.svg'))
+                ? 'data:image/svg+xml;base64,' . base64_encode(file_get_contents(public_path('img/logos/bancolombia.svg')))
+                : null;
+            $nequiLogo = file_exists(public_path('img/logos/nequi.svg'))
+                ? 'data:image/svg+xml;base64,' . base64_encode(file_get_contents(public_path('img/logos/nequi.svg')))
+                : null;
+            $paymentMethodsText = trim((string) (($document->payment_methods ?? null) ?: \App\Models\Document::DEFAULT_PAYMENT_METHODS));
+            $paymentLines = preg_split('/\r\n|\r|\n/', $paymentMethodsText) ?: [];
+            $extraNoteLines = array_values(array_filter(
+                array_map('trim', preg_split('/\r\n|\r|\n/', trim((string) ($document->notes ?? ''))) ?: []),
+                fn (string $line) => $line !== ''
+                    && stripos($line, 'bancolombia') === false
+                    && stripos($line, 'nequi') === false
+                    && stripos($line, 'cuenta de ahorro para pagos') === false
+            ));
+        @endphp
+        <div style="width: 56%; margin-bottom: 24px; background: #fafafa; border: 1px solid #eceef0; border-left: 3px solid #E63946; padding: 11px 14px; border-radius: 0 8px 8px 0;">
+            <div style="font-weight: 700; color: #27272a; margin-bottom: 8px; text-transform: uppercase; font-size: 8.5px; letter-spacing: 0.08em; border-bottom: 1px solid #eceef0; padding-bottom: 5px;">Términos y Formas de Pago</div>
+            <div style="font-size: 10px; color: #52525b; line-height: 1.45;">
+                @foreach($paymentLines as $line)
+                    @php
+                        $trimmed = trim($line);
+                        $isBancolombia = stripos($trimmed, 'bancolombia') !== false;
+                        $isNequi = stripos($trimmed, 'nequi') !== false;
+                        preg_match('/[\d\-]{6,}/', $trimmed, $matches);
+                        $accountNumber = $matches[0] ?? null;
+                    @endphp
+                    @if($isBancolombia && $bancolombiaLogo)
+                        <table style="border-collapse: collapse; margin-top: 6px;">
+                            <tr>
+                                <td style="vertical-align: middle; padding-right: 10px;">
+                                    <img src="{{ $bancolombiaLogo }}" style="height: 18px; width: auto;" alt="Bancolombia">
+                                </td>
+                                <td style="vertical-align: middle; font-size: 13.5px; font-weight: 700; color: #111317; letter-spacing: 0.02em;">
+                                    {{ $accountNumber ?? $trimmed }}
+                                </td>
+                            </tr>
+                        </table>
+                    @elseif($isNequi && $nequiLogo)
+                        <table style="border-collapse: collapse; margin-top: 6px;">
+                            <tr>
+                                <td style="vertical-align: middle; padding-right: 10px;">
+                                    <img src="{{ $nequiLogo }}" style="height: 17px; width: auto;" alt="Nequi">
+                                </td>
+                                <td style="vertical-align: middle; font-size: 13.5px; font-weight: 700; color: #111317; letter-spacing: 0.02em;">
+                                    {{ $accountNumber ?? $trimmed }}
+                                </td>
+                            </tr>
+                        </table>
+                    @elseif($trimmed !== '')
+                        <div style="margin-bottom: 2px;">{{ $trimmed }}</div>
+                    @endif
+                @endforeach
+                @if(count($extraNoteLines) > 0)
+                    <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #eceef0;">
+                        @foreach($extraNoteLines as $noteLine)
+                            <div style="margin-bottom: 2px;">{{ $noteLine }}</div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        @endif
+        </div>
 
         @php
             $signatureImage = file_exists(public_path('img/firma-yohan.png'))

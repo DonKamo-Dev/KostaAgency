@@ -147,11 +147,17 @@
                 <span x-show="errors.items" x-text="errors.items" class="form-error" style="display:block;margin-bottom:12px;"></span>
             </div>
 
-            <!-- Notas -->
+            <!-- Medios de pago y Notas -->
             <div class="modal-body" style="padding-top:0;">
-                <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label">Notas / Términos</label>
-                    <textarea x-model="form.notes" :disabled="readOnly" rows="3" class="form-textarea" placeholder="Términos de pago, condiciones..."></textarea>
+                <div class="form-grid-2" style="margin-bottom:0;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">Medios de pago</label>
+                        <textarea x-model="form.payment_methods" :disabled="readOnly" rows="3" class="form-textarea" placeholder="Cuenta de Ahorro para Pagos..."></textarea>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">Notas / Términos</label>
+                        <textarea x-model="form.notes" :disabled="readOnly" rows="3" class="form-textarea" placeholder="Términos de pago, condiciones..."></textarea>
+                    </div>
                 </div>
             </div>
 

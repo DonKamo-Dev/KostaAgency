@@ -129,7 +129,8 @@ class PdfTest extends TestCase
             'paid' => 0,
             'status' => 'pending',
             'doc_number' => 'CC-0001',
-            'notes' => "Cuenta de Ahorro para Pagos\nCTA BANCOLOMBIA: 67817145938\nCTA Nequi: 3158396238",
+            'notes' => '',
+            'payment_methods' => null,
         ]);
 
         DocumentItem::create([

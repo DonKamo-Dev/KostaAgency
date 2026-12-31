@@ -8,6 +8,7 @@
     updateUrl:   (id) => `/bills/${id}`,
     deleteUrl:   (id) => `/bills/${id}`,
     paymentUrl:  (id) => `/bills/${id}/payment`,
+    defaultPaymentMethods: @js(\App\Models\Document::DEFAULT_PAYMENT_METHODS),
     initialRows: @js($initialBills ?? null),
     initialMeta: @js($initialMeta ?? null),
 })" x-init="init()" aria-live="polite">

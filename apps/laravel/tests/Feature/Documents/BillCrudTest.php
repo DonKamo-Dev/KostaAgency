@@ -49,6 +49,10 @@ class BillCrudTest extends TestCase
         $htmlResponse->assertSee('Number(b.paid) === 0', false);
         $htmlResponse->assertSee('openEdit(b.id)', false);
         $htmlResponse->assertSee('del(b.id)', false);
+        $htmlResponse->assertSee('Medios de pago', false);
+        $htmlResponse->assertSee('form.payment_methods', false);
+        $htmlResponse->assertSee('67817145938', false);
+        $htmlResponse->assertSee('3158396238', false);
     }
 
     public function test_pending_unpaid_bill_can_be_edited_and_deleted(): void
@@ -80,12 +84,14 @@ class BillCrudTest extends TestCase
         $editData->assertOk();
         $this->assertSame(0, $editData->json('paid'));
         $this->assertSame(350, $editData->json('items.0.subtotal'));
+        $this->assertSame(Document::DEFAULT_PAYMENT_METHODS, $editData->json('payment_methods'));
 
         $updateResponse = $this->actingAs($this->user)->putJson(route('bills.update', $bill), [
             'client_id' => $client->id,
             'date' => '2026-12-30',
             'due_date' => '2027-01-15',
             'notes' => 'Nota actualizada',
+            'payment_methods' => Document::DEFAULT_PAYMENT_METHODS,
             'items' => [
                 [
                     'service_name' => 'Servicio corregido',
@@ -100,11 +106,35 @@ class BillCrudTest extends TestCase
         $bill->refresh();
         $this->assertSame(1500000.0, (float) $bill->total);
         $this->assertSame('Nota actualizada', $bill->notes);
+        $this->assertSame(Document::DEFAULT_PAYMENT_METHODS, $bill->payment_methods);
         $this->assertCount(1, $bill->items);
         $this->assertSame('Servicio corregido', $bill->items->first()->service_name);
 
         $deleteResponse = $this->actingAs($this->user)->deleteJson(route('bills.destroy', $bill));
         $deleteResponse->assertOk();
         $this->assertDatabaseMissing('documents', ['id' => $bill->id]);
+    }
+
+    public function test_new_bill_always_defaults_payment_methods_when_omitted(): void
+    {
+        $client = Client::factory()->create(['name' => 'Kool Imports']);
+
+        $response = $this->actingAs($this->user)->postJson(route('bills.store'), [
+            'client_id' => $client->id,
+            'date' => '2026-12-30',
+            'notes' => '',
+            'items' => [
+                [
+                    'service_name' => 'Asesoría',
+                    'quantity' => 1,
+                    'unit_price' => 500000,
+                ],
+            ],
+        ]);
+
+        $response->assertOk();
+
+        $bill = Document::where('type', 'bill')->latest('id')->firstOrFail();
+        $this->assertSame(Document::DEFAULT_PAYMENT_METHODS, $bill->payment_methods);
     }
 }

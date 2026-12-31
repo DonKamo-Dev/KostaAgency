@@ -6,12 +6,14 @@
  */
 window.docApp = function docApp(cfg) {
     const TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const defaultPaymentMethods = cfg.defaultPaymentMethods || '';
     const blank = () => ({
-        client_id : '',
-        date      : new Date().toISOString().slice(0,10),
-        due_date  : '',
-        notes     : '',
-        items     : [blankItem()],
+        client_id       : '',
+        date            : new Date().toISOString().slice(0,10),
+        due_date        : '',
+        notes           : '',
+        payment_methods : defaultPaymentMethods,
+        items           : [blankItem()],
     });
     function blankItem() { return { service_id:null, service_name:'', description:'', quantity:1, unit_price:0, subtotal:0 }; }
 
@@ -102,6 +104,7 @@ window.docApp = function docApp(cfg) {
                     date: d.date,
                     due_date: d.due_date || '',
                     notes: d.notes || '',
+                    payment_methods: d.payment_methods || defaultPaymentMethods,
                     items: Array.isArray(d.items) && d.items.length ? d.items : [blankItem()],
                 };
             } catch (error) {

@@ -80,6 +80,9 @@ class BillController extends Controller
             'date' => $document->date->format('Y-m-d'),
             'due_date' => $document->due_date?->format('Y-m-d') ?? '',
             'notes' => $document->notes ?? '',
+            'payment_methods' => filled($document->payment_methods)
+                ? $document->payment_methods
+                : Document::DEFAULT_PAYMENT_METHODS,
             'status' => $document->status,
             'paid' => (float) $document->paid,
             'total' => (float) $document->total,
@@ -104,6 +107,7 @@ class BillController extends Controller
             'date' => 'required|date',
             'due_date' => 'nullable|date|after_or_equal:date',
             'notes' => 'nullable|string',
+            'payment_methods' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.service_id' => ['nullable', 'exists:services,id'],
             'items.*.service_name' => 'required|string|max:255',
@@ -122,6 +126,9 @@ class BillController extends Controller
                 'date' => $data['date'],
                 'due_date' => $data['due_date'] ?? null,
                 'notes' => $data['notes'] ?? '',
+                'payment_methods' => filled($data['payment_methods'] ?? null)
+                    ? trim((string) $data['payment_methods'])
+                    : Document::DEFAULT_PAYMENT_METHODS,
                 'subtotal' => $subtotal,
                 'tax' => 0,
                 'total' => $subtotal,
@@ -146,6 +153,7 @@ class BillController extends Controller
             'date' => 'required|date',
             'due_date' => 'nullable|date|after_or_equal:date',
             'notes' => 'nullable|string',
+            'payment_methods' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.service_id' => ['nullable', 'exists:services,id'],
             'items.*.service_name' => 'required|string|max:255',
@@ -161,6 +169,9 @@ class BillController extends Controller
                 'date' => $data['date'],
                 'due_date' => $data['due_date'] ?? null,
                 'notes' => $data['notes'] ?? '',
+                'payment_methods' => filled($data['payment_methods'] ?? null)
+                    ? trim((string) $data['payment_methods'])
+                    : Document::DEFAULT_PAYMENT_METHODS,
                 'subtotal' => $subtotal,
                 'tax' => 0,
                 'total' => $subtotal,

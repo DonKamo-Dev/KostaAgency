@@ -11,10 +11,12 @@ class Document extends Model
     /** @use HasFactory<DocumentFactory> */
     use HasFactory;
 
+    public const DEFAULT_PAYMENT_METHODS = "Cuenta de Ahorro para Pagos\nCTA BANCOLOMBIA: 67817145938\nCTA Nequi: 3158396238";
+
     protected $fillable = [
         'client_id', 'type', 'date', 'due_date',
         'subtotal', 'tax', 'total', 'paid', 'status',
-        'related_doc_id', 'notes', 'pdf_path', 'doc_number',
+        'related_doc_id', 'notes', 'payment_methods', 'pdf_path', 'doc_number',
     ];
 
     protected $casts = [
