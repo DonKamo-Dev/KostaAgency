@@ -42,26 +42,12 @@
         .table td.desc-cell {
             vertical-align: top;
         }
-        .section-box {
-            margin-bottom: 12px;
-            border-left: 4px solid #E63946;
-            padding: 10px 16px;
-            background: #fcfcfc;
-        }
-        .section-label {
-            font-size: 10px;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            margin-bottom: 6px;
-            font-weight: bold;
-        }
         .debe-a-banner {
             text-align: center;
-            margin: 14px 0 10px 0;
-            font-size: 13px;
+            margin: 0 0 6px 0;
+            font-size: 13.5px;
             font-weight: bold;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.06em;
             color: #111111;
             text-transform: uppercase;
         }
@@ -118,35 +104,32 @@
         </tr>
     </table>
 
+    @php
+        $clientTaxId = trim((string) ($document->client->tax_id ?? ''));
+        $formattedTaxId = $clientTaxId !== ''
+            ? (preg_match('/^nit\b/i', $clientTaxId) ? $clientTaxId : 'NIT: ' . $clientTaxId)
+            : null;
+    @endphp
+
     {{-- Quién debe (Cliente) --}}
-    <div class="section-box">
-        <div class="section-label">Datos del Cliente</div>
-        <div style="font-size: 17px; font-weight: bold; color: #111; margin-bottom: 8px;">{{ $document->client->name }}</div>
-        <table style="width: 100%; font-size: 11.5px; color: #555;">
-            <tr>
-                <td style="width: 50%; padding-bottom: 4px;">
-                    <span style="color: #999;">ID/NIT:</span> {{ $document->client->tax_id ?? '—' }}
-                </td>
-                <td style="width: 50%; padding-bottom: 4px;">
-                    <span style="color: #999;">Teléfono:</span> {{ $document->client->phone ?? '—' }}
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <span style="color: #999;">Email:</span> {{ $document->client->email }}
-                </td>
-                <td>
-                    <span style="color: #999;">Dirección:</span> {{ $document->client->address ?? '—' }}
-                </td>
-            </tr>
-        </table>
+    <div style="text-align: center; margin: 20px 0 18px 0;">
+        <div style="font-size: 18px; font-weight: bold; color: #111111; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 4px;">{{ $document->client->name }}</div>
+        @if($formattedTaxId)
+            <div style="font-size: 12.5px; color: #444444;">{{ $formattedTaxId }}</div>
+        @endif
     </div>
 
     {{-- A quién se le debe (Emisor) --}}
-    <div style="text-align: center; margin: 16px 0 18px 0;">
-        <div class="debe-a-banner" style="margin: 0 0 6px 0;">DEBE A</div>
-        <div style="font-size: 16px; font-weight: bold; color: #111111; margin-bottom: 2px;">Yohan Camilo Blanco Rojas</div>
-        <div style="font-size: 12px; color: #555555;">CC. 1002196396</div>
+    <div style="text-align: center; margin: 0 0 18px 0;">
+        <div class="debe-a-banner">DEBE A:</div>
+        <div style="font-size: 16px; font-weight: bold; color: #111111; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 4px;">Yohan Camilo Blanco Rojas</div>
+        <div style="font-size: 12.5px; color: #444444;">Cédula de ciudadanía: 1002196396</div>
+    </div>
+
+    {{-- Suma adeudada --}}
+    <div style="text-align: center; margin: 0 0 22px 0;">
+        <div style="font-size: 15px; font-weight: bold; color: #111111; margin-bottom: 4px;">La suma de: ${{ number_format($document->total, 0, ',', '.') }} COP</div>
+        <div style="font-size: 12.5px; color: #444444;">({{ \App\Support\SpanishAmountInWords::format($document->total) }})</div>
     </div>
 
     <div class="clear"></div>

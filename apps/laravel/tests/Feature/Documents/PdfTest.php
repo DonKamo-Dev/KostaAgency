@@ -113,7 +113,11 @@ class PdfTest extends TestCase
         $this->app->bind('dompdf.wrapper', fn () => $pdf);
 
         $user = User::factory()->create();
-        $client = Client::factory()->create(['name' => 'Kool Imports', 'email' => 'contacto@koolimports.com']);
+        $client = Client::factory()->create([
+            'name' => 'Kool Imports',
+            'tax_id' => '902026641',
+            'email' => 'contacto@koolimports.com',
+        ]);
 
         $document = Document::create([
             'client_id' => $client->id,
@@ -144,9 +148,14 @@ class PdfTest extends TestCase
         $this->assertStringContainsString('CUENTA DE COBRO', $html);
         $this->assertStringContainsString('CC-0001', $html);
         $this->assertStringContainsString('Kool Imports', $html);
-        $this->assertStringContainsString('DEBE A', $html);
+        $this->assertStringContainsString('NIT: 902026641', $html);
+        $this->assertStringNotContainsString('Datos del Cliente', $html);
+        $this->assertStringNotContainsString('contacto@koolimports.com', $html);
+        $this->assertStringContainsString('DEBE A:', $html);
         $this->assertStringContainsString('Yohan Camilo Blanco Rojas', $html);
-        $this->assertStringContainsString('CC. 1002196396', $html);
+        $this->assertStringContainsString('Cédula de ciudadanía: 1002196396', $html);
+        $this->assertStringContainsString('La suma de: $1.500.000 COP', $html);
+        $this->assertStringContainsString('(Un millón quinientos mil pesos moneda corriente)', $html);
         $this->assertStringNotContainsString('yohanblaro18@gmail.com', $html);
         $this->assertStringContainsString('alt="Bancolombia"', $html);
         $this->assertStringContainsString('alt="Nequi"', $html);
