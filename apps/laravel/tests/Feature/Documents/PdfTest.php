@@ -156,12 +156,20 @@ class PdfTest extends TestCase
         $this->assertStringContainsString('Cédula de ciudadanía: 1002196396', $html);
         $this->assertStringContainsString('La suma de: $1.500.000 COP', $html);
         $this->assertStringContainsString('(Un millón quinientos mil pesos moneda corriente)', $html);
-        $this->assertStringNotContainsString('yohanblaro18@gmail.com', $html);
+        $this->assertStringContainsString('alt="Firma Yohan Camilo Blanco Rojas"', $html);
+        $this->assertStringContainsString('C.C. 1002196396', $html);
+        $this->assertStringContainsString('Teléfono: 3113894136', $html);
+        $this->assertStringContainsString('Correo: yohanblaro18@gmail.com', $html);
         $this->assertStringContainsString('alt="Bancolombia"', $html);
         $this->assertStringContainsString('alt="Nequi"', $html);
         $this->assertStringContainsString('67817145938', $html);
         $this->assertStringContainsString('3158396238', $html);
         $this->assertStringContainsString('Por concepto de:', $html);
+        $this->assertStringContainsString('table-shell', $html);
+        $this->assertStringContainsString('table-modern', $html);
+        $this->assertStringContainsString('item-index', $html);
+        $this->assertStringContainsString('>01<', $html);
+        $this->assertStringContainsString("font-family: 'Inter'", $html);
         $this->assertStringContainsString('$1.500.000', $html);
         $this->assertStringContainsString('Generado automáticamente por Kosta Studio Films', $html);
     }
