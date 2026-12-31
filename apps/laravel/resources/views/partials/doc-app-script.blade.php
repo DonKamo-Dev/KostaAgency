@@ -97,7 +97,13 @@ window.docApp = function docApp(cfg) {
             try {
                 await this.loadFormData();
                 const d = await this.request(cfg.editDataUrl(id), { headers:{ Accept:'application/json' } });
-                this.form = { client_id:d.client_id, date:d.date, due_date:d.due_date, notes:d.notes, items:d.items };
+                this.form = {
+                    client_id: d.client_id,
+                    date: d.date,
+                    due_date: d.due_date || '',
+                    notes: d.notes || '',
+                    items: Array.isArray(d.items) && d.items.length ? d.items : [blankItem()],
+                };
             } catch (error) {
                 this.notify(error.message);
                 this.close();

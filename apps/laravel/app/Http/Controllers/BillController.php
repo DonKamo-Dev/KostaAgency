@@ -37,9 +37,9 @@ class BillController extends Controller
                 'doc_number' => $b->doc_number,
                 'client_name' => $b->client->name ?? '—',
                 'date' => $b->date ? $b->date->format('d/m/Y') : '—',
-                'total' => $b->total,
-                'paid' => $b->paid,
-                'balance' => $b->balance,
+                'total' => (float) $b->total,
+                'paid' => (float) $b->paid,
+                'balance' => (float) $b->balance,
                 'status' => $b->status,
             ]),
             'meta' => [
@@ -79,18 +79,20 @@ class BillController extends Controller
             'client_id' => $document->client_id,
             'date' => $document->date->format('Y-m-d'),
             'due_date' => $document->due_date?->format('Y-m-d') ?? '',
-            'notes' => $document->notes,
+            'notes' => $document->notes ?? '',
             'status' => $document->status,
-            'paid' => $document->paid,
-            'total' => $document->total,
-            'balance' => $document->balance,
+            'paid' => (float) $document->paid,
+            'total' => (float) $document->total,
+            'balance' => (float) $document->balance,
             'items' => $document->items->map(fn ($i) => [
                 'service_id' => $i->service_id,
                 'service_name' => $i->service_name,
                 'description' => $i->description ?? '',
                 'quantity' => (float) $i->quantity,
                 'unit_price' => (float) $i->unit_price,
-                'subtotal' => (float) $i->subtotal,
+                'subtotal' => (float) $i->subtotal > 0
+                    ? (float) $i->subtotal
+                    : ((float) $i->quantity * (float) $i->unit_price),
             ]),
         ]);
     }

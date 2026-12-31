@@ -37,9 +37,9 @@ class InvoiceController extends Controller
                 'doc_number' => $i->doc_number,
                 'client_name' => $i->client->name ?? '—',
                 'date' => $i->date ? $i->date->format('d/m/Y') : '—',
-                'total' => $i->total,
-                'paid' => $i->paid,
-                'balance' => $i->balance,
+                'total' => (float) $i->total,
+                'paid' => (float) $i->paid,
+                'balance' => (float) $i->balance,
                 'status' => $i->status,
             ]),
             'meta' => [
